@@ -1,74 +1,45 @@
-# AsterPay Skills
+# AsterPay skills
 
-Best-practice guidance for AI agent EUR settlement, trust scoring, and stablecoin off-ramp via [AsterPay](https://asterpay.io).
+Four skills that teach an AI agent to use the [AsterPay API](https://asterpay.io/apis/). The API has no accounts and no API keys. A paid call answers HTTP 402 with its price, and the agent pays that price in USDC over [x402](https://docs.cdp.coinbase.com/x402/welcome) or [MPP](https://mpp.dev).
 
-[![X](https://img.shields.io/badge/follow-%40Asterpayment-black?logo=x&logoColor=white)](https://x.com/Asterpayment)
+| Skill | What the agent can do with it | Price per call |
+|---|---|---|
+| [check-payment-before-signing](skills/check-payment-before-signing/SKILL.md) | Check a payee, the amount and the payment request before signing a USDC payment | $0.005 |
+| [crypto-prices-and-checks](skills/crypto-prices-and-checks/SKILL.md) | Get prices, candles and funding rates, and check a token or a wallet | $0.005 to $0.02 |
+| [verify-eu-company](skills/verify-eu-company/SKILL.md) | Check an EU company by VAT number before paying it | $0.0075 to $0.05 |
+| [eu-tenders-watch](skills/eu-tenders-watch/SKILL.md) | List EU public tenders by country and CPV code, and ask later only for new ones | $0.02 |
 
-## Installation
-
-### Vercel Skills CLI
+## Install
 
 ```bash
-npx skills add asterpay/asterpay-skills
+npx skills add aelira-labs/asterpay-skills
 ```
 
-### Claude Code
+In Claude Code you can also add the repository as a plugin:
 
 ```
-/plugin marketplace add asterpay/asterpay-skills
+/plugin marketplace add aelira-labs/asterpay-skills
 /plugin install asterpay-skills@asterpay
 ```
 
-## Skills
+## MCP server
 
-| Skill | Description |
-|-------|-------------|
-| [`settle-to-eur`](plugins/asterpay/skills/settle-to-eur/SKILL.md) | Convert USDC, EURC, or EURCV to EUR via SEPA Instant. Covers settlement estimates, x402 facilitator flow, trust tier checks, and error handling. |
-| [`check-trust-score`](plugins/asterpay/skills/check-trust-score/SKILL.md) | Evaluate any wallet's trustworthiness using the KYA (Know Your Agent) framework. Returns trust score (0–100), access tier, sanctions screening, and ERC-8004 identity status. All endpoints free. |
+All paid operations are also tools on a hosted MCP server. It needs no key.
 
-## AsterPay MCP
-
-For real-time API access alongside skills, add the AsterPay MCP server:
-
-```json
-{
-  "mcpServers": {
-    "asterpay": {
-      "command": "npx",
-      "args": ["-y", "asterpay-mcp-server"],
-      "env": {
-        "ASTERPAY_BASE_URL": "https://x402.asterpay.io"
-      }
-    }
-  }
-}
+```bash
+claude mcp add --transport http asterpay https://x402.asterpay.io/mcp
 ```
 
-## Works with Circle Skills
+## Before your agent pays
 
-AsterPay skills complement [Circle Skills](https://github.com/circlefin/skills). Use Circle's skills for USDC wallet management, crosschain bridging (CCTP), and smart contracts. Use AsterPay's skills for EUR settlement and agent trust scoring.
+- The skills never ask for a private key. Your agent's own x402 or MPP client signs the payment.
+- Set a spending limit in that client.
+- Calling an address without paying is free and shows the current price.
 
-Typical flow: **Create wallet** (Circle) → **Bridge USDC to Base** (Circle) → **Check trust score** (AsterPay) → **Settle to EUR** (AsterPay)
+## Links
 
-## How Skills Work
+- [Every operation and price](https://asterpay.io/api/)
+- [OpenAPI](https://x402.asterpay.io/openapi.json)
+- [llms.txt](https://x402.asterpay.io/llms.txt)
 
-Skills provide context that helps AI agents perform specific tasks accurately:
-
-- **Decision frameworks**: when to check trust scores, which tier allows which transaction size
-- **Correct patterns**: x402 payment flow, settlement estimate before commit, batch screening
-- **Common mistakes**: skipping sanctions checks, hardcoding keys, ignoring rate locks
-
-Your agent reads the relevant `SKILL.md` while planning and generating code. You stay in control.
-
-## Resources
-
-- [AsterPay Website](https://asterpay.io)
-- [AsterPay API](https://x402.asterpay.io)
-- [AsterPay Documentation](https://asterpay.io/docs)
-- [x402 Protocol](https://www.x402.org)
-- [ERC-8004 Agent Identity](https://eips.ethereum.org/EIPS/eip-8004)
-- [Google A2A Protocol](https://github.com/a2aproject/A2A)
-
-## License
-
-Apache 2.0 — see [LICENSE](LICENSE) for details.
+AsterPay is operated by AELIRA LTD, Cyprus. The skills are licensed under [Apache 2.0](LICENSE).

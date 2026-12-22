@@ -1,0 +1,14 @@
+{
+  "name": "asterpay",
+  "owner": { "name": "AsterPay", "url": "https://asterpay.io" },
+  "metadata": { "description": "Skills for the AsterPay pay-per-call API." },
+  "plugins": [
+    {
+      "name": "asterpay-skills",
+      "source": "./",
+      "description": "Check a payment before signing it, get crypto prices, verify an EU company and follow EU tenders. Paid per call in USDC, no account.",
+      "homepage": "https://asterpay.io/apis/",
+      "license": "Apache-2.0"
+    }
+  ]
+}
